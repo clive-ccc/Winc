@@ -1132,7 +1132,13 @@ impl App {
             .into_iter()
             .map(|v| (v, self.view_tab_share(v)))
             .collect();
-        crate::layout::view_tabs(self.layout.sidebar_button, self.layout.sidebar, &views)
+        crate::layout::view_tabs(
+            self.layout.sidebar_button,
+            self.layout.sidebar,
+            &views,
+            self.layout.side_right,
+            self.layout.window.w,
+        )
     }
 
     /// 视图 `view` 那一段的显示比例：「提交」一段出现、消失途中小于 1。

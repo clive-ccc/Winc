@@ -142,6 +142,7 @@ pub(super) fn command_label(command: MenuCommand) -> &'static str {
             crate::layout::split_preview_position_label(position)
         }
         MenuCommand::OutlinePosition(position) => crate::layout::outline_position_label(position),
+        MenuCommand::SidebarPosition(position) => crate::layout::sidebar_position_label(position),
         MenuCommand::MoveOutline(position) => crate::layout::outline_move_label(position),
         MenuCommand::MoveAuxTabs(true) => t!("workspace-aux-move-right"),
         MenuCommand::MoveAuxTabs(false) => t!("workspace-aux-move-bottom"),

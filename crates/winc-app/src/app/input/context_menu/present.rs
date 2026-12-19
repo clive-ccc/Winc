@@ -295,6 +295,9 @@ impl App {
             MenuTarget::OutlinePosition => (winc_config::OutlinePosition::ALL.into_iter())
                 .map(|position| MenuEntry::Item(MenuCommand::OutlinePosition(position), true))
                 .collect(),
+            MenuTarget::SidebarPosition => (winc_config::SidebarPosition::ALL.into_iter())
+                .map(|position| MenuEntry::Item(MenuCommand::SidebarPosition(position), true))
+                .collect(),
             MenuTarget::DefaultLanguage => {
                 document_language_menu(self.editor.languages(), false, &[])
             }
@@ -618,6 +621,7 @@ impl App {
             MenuTarget::OutlineHeader => [
                 winc_config::OutlinePosition::Bottom,
                 winc_config::OutlinePosition::Right,
+                winc_config::OutlinePosition::Left,
             ]
             .into_iter()
             .map(|position| MenuEntry::Item(MenuCommand::MoveOutline(position), true))
@@ -1233,6 +1237,7 @@ impl App {
                 | MenuTarget::TextWidth
                 | MenuTarget::SplitPreviewPosition
                 | MenuTarget::OutlinePosition
+                | MenuTarget::SidebarPosition
                 | MenuTarget::DefaultLanguage
                 | MenuTarget::TerminalPosition
                 | MenuTarget::TerminalTabPosition
@@ -1269,6 +1274,7 @@ impl App {
             MenuTarget::TextWidth => Some(Setting::TextWidth),
             MenuTarget::SplitPreviewPosition => Some(Setting::SplitPreviewPosition),
             MenuTarget::OutlinePosition => Some(Setting::OutlinePosition),
+            MenuTarget::SidebarPosition => Some(Setting::SidebarPosition),
             MenuTarget::DefaultLanguage => Some(Setting::DefaultLanguage),
             MenuTarget::TerminalPosition => Some(Setting::TerminalPosition),
             MenuTarget::TerminalTabPosition => Some(Setting::TerminalTabPosition),

@@ -1,0 +1,13 @@
+{
+  "plugin.name": "Doxygen 工具",
+  "plugin.description": "用 Doxygen 生成 API 文档，并把它的警告显示在「问题」面板中。",
+  "require.doxygen": "生成文档需要 Doxygen。请安装并确保 'doxygen' 命令在 PATH 中。",
+  "setting.doxyfile": "Doxyfile",
+  "setting.doxyfile.description": "传给 doxygen 的配置文件，相对于项目根目录。",
+  "setting.outputDir": "HTML 输出目录",
+  "setting.outputDir.description": "生成的 index.html 所在目录，相对于项目根目录。供「生成并打开文档」使用。",
+  "command.generate": "Doxygen：生成文档",
+  "command.generateOpen": "Doxygen：生成并打开文档",
+  "command.init": "Doxygen：创建 Doxyfile",
+  "confirm.init": "在项目根目录创建新的 Doxyfile？已有的 Doxyfile 会被覆盖。"
+}

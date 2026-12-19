@@ -317,7 +317,7 @@ impl SettingsPage {
                 ),
                 group(
                     t!("settings-group-outline"),
-                    vec![S::Outline, S::OutlinePosition],
+                    vec![S::Outline, S::OutlinePosition, S::SidebarPosition],
                 ),
                 group(t!("settings-group-find"), vec![S::FindInFiles]),
             ],
@@ -700,6 +700,7 @@ impl Setting {
             | S::CopyRelativePathSeparator
             | S::Outline
             | S::OutlinePosition
+            | S::SidebarPosition
             | S::FindInFiles => SettingsPage::Files,
             S::AutoReveal => SettingsPage::Files,
             S::MarkdownFont

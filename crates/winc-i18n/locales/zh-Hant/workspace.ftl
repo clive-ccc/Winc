@@ -29,6 +29,7 @@ workspace-sidebar-search = 搜尋
 workspace-outline-title = 大綱
 workspace-aux-move-bottom = 移到下方輔助欄
 workspace-aux-move-right = 移到右側輔助欄
+workspace-aux-move-left = 移到左側面板
 workspace-aux-show-bottom = 顯示下方輔助欄
 workspace-aux-hide-bottom = 隱藏下方輔助欄
 workspace-aux-show-right = 顯示右側輔助欄

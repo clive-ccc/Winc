@@ -121,6 +121,23 @@ fn vscode_linux_navigation_and_f13_to_f24_parse_roundtrip() {
         bindings_of(&linux, Action::ToggleBlockComment),
         vec![parse_spec("ctrl+shift+a").unwrap()]
     );
+    // 三个方案都预设了 Doxygen 注释模板的键：VS Code 方案与 IDEA 方案相同，Eclipse 沿用 IDEA 方案。
+    for spec in ["alt+cmd+d", "ctrl+alt+d"] {
+        let (key, os) = if spec.starts_with("alt+cmd") {
+            (spec, Os::Mac)
+        } else {
+            (spec, Os::Windows)
+        };
+        let want = vec![parse_spec(key).unwrap()];
+        for preset in Preset::ALL {
+            let table = Custom::default().apply(preset, os);
+            assert_eq!(
+                bindings_of(&table, Action::InsertDoxygenComment),
+                want,
+                "{preset:?} {key}"
+            );
+        }
+    }
     for n in 13..=24 {
         let spec = format!("ctrl+f{n}");
         let binding = parse_spec(&spec).unwrap_or_else(|| panic!("failed to parse {spec}"));

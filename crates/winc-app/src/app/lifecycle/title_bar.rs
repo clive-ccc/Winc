@@ -128,12 +128,18 @@ impl App {
         let l = &mut self.layout;
         l.controls = right.unwrap_or_default();
         l.controls_left = left.unwrap_or_default();
-        // 标签栏延伸到右端按钮的左边。
-        if l.controls.w > 0.0 {
-            let end = l.controls.x - TAB_GAP;
-            if l.tabs.right() > end {
-                l.tabs.w = (end - l.tabs.x).max(0.0);
-            }
+        // 标签栏延伸到右侧最近一个控件的左边：通常是右端窗口按钮；侧栏停靠右侧时还包括
+        // 右端的侧栏开关按钮（它在窗口按钮内侧）。
+        let mut end = if l.controls.w > 0.0 {
+            l.controls.x - TAB_GAP
+        } else {
+            l.tabs.right()
+        };
+        if l.side_right {
+            end = end.min(l.sidebar_button.x - TAB_GAP);
+        }
+        if l.tabs.right() > end {
+            l.tabs.w = (end - l.tabs.x).max(0.0);
         }
     }
 
@@ -167,6 +173,18 @@ impl App {
     /// 没有时为 0。只取决于本窗口的状态，`Layout::compute` 据此让出侧栏开关和标签的位置。
     pub(in crate::app) fn left_end(&self) -> f32 {
         self.traffic_lights_end().max(self.left_controls_end())
+    }
+
+    /// 顶栏右端一组窗口按钮的左端距窗口右边缘的距离（逻辑像素），与 `place_window_controls`
+    /// 放置的位置一致。右端没有按钮、不由应用绘制标题栏或窗口全屏时为 0。
+    ///
+    /// 侧栏停靠右侧时，`Layout::compute` 据此让出侧栏开关和标签的位置。
+    pub(in crate::app) fn right_end(&self) -> f32 {
+        let right = &self.window.buttons.right;
+        if !self.window.controls || self.window.fullscreen || right.is_empty() {
+            return 0.0;
+        }
+        ISLAND_MARGIN + 6.0 + controls_width(right.len())
     }
 
     /// 本窗口侧栏的最小宽度：左端有窗口按钮时比 [`MIN_PANEL_WIDTH`] 宽，见

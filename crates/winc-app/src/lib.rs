@@ -437,6 +437,7 @@ pub fn run() {
     }
     app.restore_text_places();
     app.restore_panel_width();
+    app.restore_outline_left_width();
     app.load_at_launch(opened.jumps);
     if !args.targets.is_empty() {
         app.announce_new_file();

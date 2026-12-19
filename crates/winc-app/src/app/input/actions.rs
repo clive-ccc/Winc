@@ -299,6 +299,12 @@ impl App {
             }
             ToggleComment => editing(self, Command::ToggleComment),
             ToggleBlockComment => editing(self, Command::ToggleBlockComment),
+            InsertDoxygenComment => {
+                if self.editor.active.is_some() {
+                    self.set_focus(Focus::Editor);
+                    self.insert_doxygen_comment();
+                }
+            }
             MarkdownBold => self.live_format("**"),
             MarkdownItalic => self.live_format("*"),
             MarkdownCode => self.live_format("`"),

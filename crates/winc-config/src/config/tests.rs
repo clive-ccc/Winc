@@ -36,6 +36,32 @@ fn app_icon_reads_its_keys_and_reports_unknown_ones() {
     assert_eq!(problems.len(), 1, "{problems:?}");
 }
 
+/// 大纲位置和侧栏位置的全部取值都能读入、写回并往返，包括大纲的 left。
+#[test]
+fn outline_and_sidebar_positions_round_trip() {
+    for position in OutlinePosition::ALL {
+        let (config, problems) = Config::parse(&format!(
+            r#"{{"editor":{{"outlinePosition":"{}"}}}}"#,
+            position.key()
+        ));
+        assert!(problems.is_empty(), "{position:?}");
+        assert_eq!(config.outline_position, Some(position));
+        assert_eq!(Config::parse(&config.to_json()).0, config);
+    }
+    for position in SidebarPosition::ALL {
+        let (config, problems) = Config::parse(&format!(
+            r#"{{"ui":{{"sidebarPosition":"{}"}}}}"#,
+            position.key()
+        ));
+        assert!(problems.is_empty(), "{position:?}");
+        assert_eq!(config.sidebar_position, Some(position));
+        assert_eq!(Config::parse(&config.to_json()).0, config);
+    }
+    let (config, problems) = Config::parse(r#"{"editor":{"outlinePosition":"nowhere"}}"#);
+    assert_eq!(config.outline_position, None);
+    assert!(!problems.is_empty());
+}
+
 /// `remote.localFolders`：键规范为 `目标:/路径`（空段、`.`、`..` 与远端位置的比较方式相同），
 /// 写法不对、目标无效、规范后重复的项逐项报告。
 #[test]

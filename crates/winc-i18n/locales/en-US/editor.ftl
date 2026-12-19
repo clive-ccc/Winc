@@ -3,6 +3,7 @@
 editor-preview-failed = Couldn’t show the preview: { $reason }
 editor-show-source = Show Source
 editor-no-comment = { $language } has no comment syntax
+editor-doxygen-unsupported = Doxygen comments are not supported in { $language }
 editor-reading = Reading “{ $name }”…
 editor-reading-progress = Reading “{ $name }”… { $percent }%
 editor-reading-failed = Couldn’t load “{ $name }”

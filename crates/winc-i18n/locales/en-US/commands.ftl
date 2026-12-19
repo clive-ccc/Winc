@@ -103,6 +103,7 @@ cmd-paste = Paste
 cmd-select-all = Select All
 cmd-toggle-comment = Toggle Line Comment
 cmd-toggle-block-comment = Toggle Block Comment
+cmd-insert-doxygen-comment = Doxygen: Insert Comment
 cmd-markdown-bold = Markdown: Toggle Bold
 cmd-markdown-italic = Markdown: Toggle Italic
 cmd-markdown-code = Markdown: Toggle Inline Code

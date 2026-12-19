@@ -305,6 +305,20 @@ const UI: &[Field] = &[
             ))
         },
     },
+    Field {
+        key: "sidebarPosition",
+        hint: Hint::String,
+        read: |config, value, name, problems| {
+            let found = SidebarPosition::ALL
+                .into_iter()
+                .find(|position| value.as_str() == Some(position.key()));
+            match found {
+                Some(position) => config.sidebar_position = Some(position),
+                None => problems.push(t!("config-sidebar-position-invalid", name = name)),
+            }
+        },
+        write: |config| Some(Json::String(config.sidebar_position?.key().into())),
+    },
 ];
 
 /// `tree` 一节。

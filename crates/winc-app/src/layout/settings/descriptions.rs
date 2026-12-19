@@ -59,6 +59,7 @@ impl Setting {
             Setting::WholeLines => Some(t!("settings-whole-lines-desc")),
             Setting::Outline => Some(t!("settings-outline-desc")),
             Setting::OutlinePosition => Some(t!("settings-outline-position-desc")),
+            Setting::SidebarPosition => Some(t!("settings-sidebar-position-desc")),
             Setting::CompactFolders => Some(t!("settings-compact-folders-desc")),
             Setting::TreeSortOrder => Some(t!("settings-tree-sort-order-desc")),
             Setting::TreeDetails => Some(t!("settings-tree-details-desc")),

@@ -44,7 +44,16 @@ impl App {
     /// 在文件树下方。
     pub(crate) fn outline_docked(&self) -> bool {
         self.config.outline != Some(false)
-            && (self.config.outline_position).is_some_and(|p| p != OutlinePosition::Sidebar)
+            && matches!(
+                self.config.outline_position,
+                Some(OutlinePosition::Bottom | OutlinePosition::Right)
+            )
+    }
+
+    /// 大纲是否停靠在编辑区左侧的独立面板（`editor.outlinePosition` 为 `left`）。
+    pub(crate) fn outline_left(&self) -> bool {
+        self.config.outline != Some(false)
+            && self.config.outline_position == Some(OutlinePosition::Left)
     }
 
     /// 结果标签 `tab` 是否在右侧的辅助栏（见本模块的说明）。
@@ -197,6 +206,12 @@ impl App {
             if let Some(old) = old.filter(|_| was_shown) {
                 self.after_aux_tab_closed(old);
             }
+        } else if position == OutlinePosition::Left {
+            // 左侧是独立面板：离开原辅助栏并展开大纲，不走辅助标签的路径。
+            if let Some(old) = old {
+                self.leave_dock(old);
+            }
+            self.panels.outline.open = true;
         } else {
             if let Some(old) = old {
                 self.leave_dock(old);

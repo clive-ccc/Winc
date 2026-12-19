@@ -519,6 +519,11 @@ impl App {
                     self.set_outline_position(position);
                 }
             }
+            MenuTarget::SidebarPosition => {
+                if let MenuCommand::SidebarPosition(position) = command {
+                    self.set_sidebar_position(position);
+                }
+            }
             MenuTarget::TextWidth => {
                 if let MenuCommand::TextWidth(i) = command
                     && let Some(&width) = winc_config::TextWidth::ALL.get(i)

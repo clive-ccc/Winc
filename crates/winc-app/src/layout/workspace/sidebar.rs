@@ -194,16 +194,29 @@ pub const SEGMENT_SPACING: f32 = 2.0;
 pub const SEGMENT_GAP: f32 = 6.0;
 
 /// 返回顶栏里视图切换（「文件」「搜索」以及模块提供的视图）每一段的位置，顺序同 `views`：
-/// 分段控件靠侧栏 `sidebar` 的右端（离右边 8 像素，与第二行右端的按钮对齐），侧栏窄到挨着
-/// 侧栏开关 `toggle` 时停在开关右边 [`SEGMENT_GAP`] 处，与开关垂直居中对齐。
+/// 分段控件靠侧栏 `sidebar` 朝向编辑区的一端（离边 8 像素，与第二行的按钮对齐），侧栏窄到挨着
+/// 侧栏开关 `toggle` 时停在开关内侧 [`SEGMENT_GAP`] 处，与开关垂直居中对齐。
 ///
 /// 每一段带一个显示比例（0–1），平时是 1：模块的视图出现、消失途中，对应的一段和前面的缝
-/// 按比例变窄，底槽跟着伸缩，整个控件仍靠右；超出侧栏的部分由调用方裁掉。
+/// 按比例变窄，底槽跟着伸缩，整个控件仍靠编辑区一端；超出侧栏的部分由调用方裁掉。
+///
+/// `side_right` 为真时先按左侧算出各段，再沿窗口宽度 `window_w` 水平镜像。
 pub fn view_tabs(
     toggle: Rect,
     sidebar: Rect,
     views: &[(SidebarView, f32)],
+    side_right: bool,
+    window_w: f32,
 ) -> Vec<(Rect, SidebarView)> {
+    // 先按侧栏在左计算。停靠右侧时把传入的矩形镜像到左边。
+    let (toggle, sidebar) = if side_right {
+        (
+            Rect::new(window_w - toggle.right(), toggle.y, toggle.w, toggle.h),
+            Rect::new(window_w - sidebar.right(), sidebar.y, sidebar.w, sidebar.h),
+        )
+    } else {
+        (toggle, sidebar)
+    };
     // 每段前面的缝；第一段前面没有。
     let gap = |i: usize| if i == 0 { 0.0 } else { SEGMENT_SPACING };
     let widths = views
@@ -214,7 +227,7 @@ pub fn view_tabs(
     let left = (sidebar.right() - 8.0 - track_w).max(toggle.right() + SEGMENT_GAP) + 2.0;
     let y = toggle.y + (toggle.h - SEGMENT_H) / 2.0;
     let mut x = left;
-    views
+    let tabs: Vec<(Rect, SidebarView)> = views
         .iter()
         .enumerate()
         .map(|(i, &(view, share))| {
@@ -223,5 +236,17 @@ pub fn view_tabs(
             x += rect.w;
             (rect, view)
         })
-        .collect()
+        .collect();
+    if side_right {
+        tabs.into_iter()
+            .map(|(rect, view)| {
+                (
+                    Rect::new(window_w - rect.right(), rect.y, rect.w, rect.h),
+                    view,
+                )
+            })
+            .collect()
+    } else {
+        tabs
+    }
 }

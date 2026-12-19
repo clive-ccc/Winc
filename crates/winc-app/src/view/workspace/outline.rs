@@ -27,6 +27,19 @@ const INDENT: f32 = 14.0;
 /// 第一级符号名离列表左边的距离（逻辑像素），与文件树的名字同一列。
 const LABEL: f32 = 48.0;
 
+/// 绘制编辑区左侧的大纲面板：卡片底色、与编辑区之间的分隔条，以及复用 [`draw_outline`] 的符号
+/// 列表。面板的几何由 `place_outline_left` 排好，`layout.outline` 已指向面板内容区。
+pub(in crate::view) fn draw_outline_left(app: &mut App, frame: &mut Frame<'_>) {
+    let p = &*app.palette;
+    let card = app.layout.outline_left;
+    frame.surface(card, p.editor_bg);
+    let divider = app.layout.outline_left_divider;
+    if divider.w > 0.0 {
+        frame.rect(divider, p.border);
+    }
+    draw_outline(app, frame);
+}
+
 /// 绘制大纲：文件视图的底部，或辅助栏中大纲标签的内容；都不显示时不绘制。
 pub(in crate::view) fn draw_outline(app: &mut App, frame: &mut Frame<'_>) {
     let section = app.layout.outline;
@@ -36,15 +49,20 @@ pub(in crate::view) fn draw_outline(app: &mut App, frame: &mut Frame<'_>) {
     app.sync_outline(std::time::Instant::now());
     app.reveal_outline_current();
     let mut hits = Vec::new();
-    // 在辅助栏中时画在面板的卡片上，标签就是标题，没有标题行。
+    // 在辅助栏中时画在面板的卡片上，没有标题行；文件树下方与左侧独立面板都有标题行。
     if !app.outline_docked() {
-        let p = &*app.palette;
-        let clip = app.layout.sidebar.intersect(section);
-        // 文件树滚到底时最后几行延伸到大纲下方：先铺侧栏底色遮住它们，再画分隔线。
-        frame.surface_clipped(section, 0.0, p.sidebar_bg, clip);
-        let line = Rect::new(section.x, section.y, section.w, 1.0);
-        frame.rect_clipped(line, 0.0, p.separator, clip);
-        draw_header(app, frame, clip, &mut hits);
+        if app.outline_left() {
+            let clip = app.layout.outline_left.intersect(section);
+            draw_header(app, frame, clip, &mut hits);
+        } else {
+            let p = &*app.palette;
+            let clip = app.layout.sidebar.intersect(section);
+            // 文件树滚到底时最后几行延伸到大纲下方：先铺侧栏底色遮住它们，再画分隔线。
+            frame.surface_clipped(section, 0.0, p.sidebar_bg, clip);
+            let line = Rect::new(section.x, section.y, section.w, 1.0);
+            frame.rect_clipped(line, 0.0, p.separator, clip);
+            draw_header(app, frame, clip, &mut hits);
+        }
     }
 
     let list = app.outline_list();

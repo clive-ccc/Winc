@@ -114,6 +114,7 @@ impl Action {
             SelectAll => t!("cmd-select-all"),
             ToggleComment => t!("cmd-toggle-comment"),
             ToggleBlockComment => t!("cmd-toggle-block-comment"),
+            InsertDoxygenComment => t!("cmd-insert-doxygen-comment"),
             MarkdownBold => t!("cmd-markdown-bold"),
             MarkdownItalic => t!("cmd-markdown-italic"),
             MarkdownCode => t!("cmd-markdown-code"),

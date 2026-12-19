@@ -99,6 +99,7 @@ impl Action {
             | SelectAll
             | ToggleComment
             | ToggleBlockComment
+            | InsertDoxygenComment
             | MarkdownBold
             | MarkdownItalic
             | MarkdownCode

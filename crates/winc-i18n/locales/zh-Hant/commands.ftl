@@ -103,6 +103,7 @@ cmd-paste = 貼上
 cmd-select-all = 全選
 cmd-toggle-comment = 切換行註釋
 cmd-toggle-block-comment = 切換塊註釋
+cmd-insert-doxygen-comment = Doxygen：插入註釋
 cmd-markdown-bold = Markdown：切換粗體
 cmd-markdown-italic = Markdown：切換斜體
 cmd-markdown-code = Markdown：切換行內程式碼

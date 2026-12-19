@@ -331,6 +331,9 @@ impl App {
             MenuCommand::OutlinePosition(position) => {
                 self.config.outline_position.unwrap_or_default() == position
             }
+            MenuCommand::SidebarPosition(position) => {
+                self.config.sidebar_position.unwrap_or_default() == position
+            }
             MenuCommand::TerminalPosition(right) => self.terminal_right() == right,
             MenuCommand::TerminalTabPosition(right) => {
                 (self.config.terminal_vertical_tabs == Some(true)) == right

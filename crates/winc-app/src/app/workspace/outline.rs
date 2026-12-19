@@ -32,6 +32,10 @@ pub(crate) const OUTLINE_TOP: f32 = 1.0 + OUTLINE_GAP;
 pub(crate) const OUTLINE_HEADER: f32 = OUTLINE_TOP + TREE_ROW + OUTLINE_GAP;
 /// 第一次展开时符号列表的高度（逻辑像素）：十行。
 const OUTLINE_HEIGHT: f32 = 10.0 * TREE_ROW;
+/// 停靠在编辑区左侧时的默认面板宽度（逻辑像素），取的与文件树默认宽度相当。
+const OUTLINE_LEFT_WIDTH: f32 = 220.0;
+/// 左侧大纲面板的最小宽度（逻辑像素）。
+const OUTLINE_LEFT_MIN: f32 = 140.0;
 /// 拖动调整高度时，符号列表和上面的文件树各自至少保留的高度（逻辑像素）：三行，仍能看出列表
 /// 里有几项。
 const OUTLINE_MIN: f32 = 3.0 * TREE_ROW;
@@ -111,6 +115,8 @@ pub struct OutlineState {
     pub open: bool,
     /// 展开时符号列表的高度（逻辑像素），拖动标题行的上沿时改变。
     pub height: f32,
+    /// 停靠在编辑区左侧时的面板宽度（逻辑像素），拖动面板右沿时改变。
+    pub left_width: f32,
     /// 大纲在辅助栏中时，面板正在显示它的标签（而不是终端或结果标签）。
     pub in_panel: bool,
     /// 展开、收起的过渡：起点的列表高度与时钟；不在过渡中时为 `None`。
@@ -158,6 +164,7 @@ impl Default for OutlineState {
         OutlineState {
             open: false,
             height: OUTLINE_HEIGHT,
+            left_width: OUTLINE_LEFT_WIDTH,
             in_panel: false,
             motion: None,
             fold: None,
@@ -181,6 +188,11 @@ impl Default for OutlineState {
 }
 
 impl OutlineState {
+    /// 启动时按下划线面板的设置初始化展开状态。
+    pub(in crate::app) fn init_open(&mut self, open: bool) {
+        self.open = open;
+    }
+
     /// 恢复目录现场中记录的大纲展开状态与高度，不播过渡动画。
     pub(in crate::app) fn restore(&mut self, open: bool, height: f32) {
         self.open = open;
@@ -269,11 +281,17 @@ pub(crate) fn has_children(items: &[Symbol], i: usize) -> bool {
 }
 
 impl App {
+    /// 大纲列表是否正画在 `layout.outline` 里（辅助栏标签或左侧面板）：用于命中判断。
+    pub(crate) fn outline_drawn(&self) -> bool {
+        self.outline_tab_shown()
+            || (self.outline_left() && self.layout.outline.w > 0.0 && self.layout.outline.h > 0.0)
+    }
+
     /// 符号列表是否正在显示：在侧栏时侧栏可见、在文件视图，且大纲展开着（含展开、收起的途中）；
     /// 在辅助栏时它的标签显示着。
     pub(crate) fn outline_shown(&self) -> bool {
         let o = self.layout.outline;
-        if self.outline_docked() {
+        if self.outline_docked() || self.outline_left() {
             return o.w > 0.0 && o.h > 0.0;
         }
         self.layout.sidebar.right() > 0.0 && o.h > OUTLINE_HEADER
@@ -294,13 +312,103 @@ impl App {
         self.layout.outline = Rect::new(card.x, top, card.w, (card.bottom() - top).max(0.0));
     }
 
+    /// 在编辑区左侧排出大纲面板：从编辑区一栏切出一条，编辑区及其顶栏让出相应的宽度。
+    /// 面板内容复用 `layout.outline`（与文件树下方、辅助栏共用同一份绘制矩形）。
+    /// 非左侧停靠或窗口太窄时不占位。在终端面板排版之前调用。
+    pub(in crate::app) fn place_outline_left(&mut self) {
+        let shown = self.outline_left() && self.panels.outline.open;
+        let left_width = self.panels.outline.left_width;
+        let l = &mut self.layout;
+        l.outline_left = Rect::default();
+        l.outline_left_divider = Rect::default();
+        if !shown {
+            return;
+        }
+        let gap = crate::theme::ISLAND_GAP;
+        let m = crate::theme::ISLAND_MARGIN;
+        // 给编辑区至少留下 320 逻辑像素，面板宽度不超过让出的空间。
+        let room = l.editor.w - 320.0 - gap;
+        if room < OUTLINE_LEFT_MIN {
+            return;
+        }
+        let w = left_width.clamp(OUTLINE_LEFT_MIN, room).round();
+        let shift = (w + gap).round();
+        // 编辑区一栏及其顶栏整体右移并收窄。
+        for rect in [
+            &mut l.top_bar,
+            &mut l.tabs,
+            &mut l.editor,
+            &mut l.gutter,
+            &mut l.text,
+        ] {
+            rect.x += shift;
+            rect.w = (rect.w - shift).max(0.0);
+        }
+        if l.search.h > 0.0 {
+            l.search.x += shift;
+        }
+        // 面板卡片从顶栏下沿到状态栏，与侧栏卡片等高。
+        let top = l.editor.y;
+        let card = Rect::new(
+            l.editor.x - shift,
+            m,
+            w,
+            (l.editor.bottom() - m).max(0.0),
+        );
+        l.outline_left = card;
+        l.outline_left_divider = Rect::new(card.right(), top, gap, (card.bottom() - top).max(0.0));
+        // 内容区铺满面板，标题行在顶部（见 `outline_header`）。
+        l.outline = Rect::new(card.x, card.y, card.w, card.h);
+    }
+
+    /// 切换左侧大纲面板的显示；`focus` 为真且展开时把焦点交给大纲。
+    pub(in crate::app) fn toggle_outline_left_open(&mut self, focus: bool) {
+        self.panels.outline.open = !self.panels.outline.open;
+        if self.panels.outline.open {
+            if focus {
+                self.set_focus(Focus::Outline);
+                self.panels.outline.selected = None;
+            }
+            self.sync_outline(Instant::now());
+        } else if self.focus == Focus::Outline {
+            self.set_focus(Focus::Editor);
+        }
+        self.relayout();
+        self.request_redraw();
+    }
+
+    /// 拖动左侧大纲面板右沿的分隔条：按下时横坐标 `start_x`、宽度 `start_width`，鼠标移到 `x`。
+    /// 向右拖动使面板变宽；至少给编辑区留下 320 逻辑像素。
+    pub(in crate::app) fn drag_outline_left_divider(&mut self, start_x: f32, start_width: f32, x: f32) {
+        let width = start_width + (x - start_x);
+        let current = self.panels.outline.left_width;
+        // 当前编辑区宽度加上面板占的宽度就是切出面板前编辑区的宽度。
+        let most = (self.layout.editor.w + current - 320.0).max(OUTLINE_LEFT_MIN);
+        self.panels.outline.left_width = width.clamp(OUTLINE_LEFT_MIN, most).round();
+        self.relayout();
+        self.request_redraw();
+    }
+
+    /// 把左侧大纲面板的宽度记进状态文件，下次启动沿用。
+    pub(in crate::app) fn remember_outline_left_width(&mut self) {
+        let width = self.panels.outline.left_width.round();
+        self.update_state(move |state| state.outline_left_width = Some(width));
+    }
+
+    /// 用状态文件里记下的左侧大纲面板宽度（启动、新开窗口时）。
+    pub(crate) fn restore_outline_left_width(&mut self) {
+        if let Some(width) = self.state.outline_left_width {
+            self.panels.outline.left_width = width.max(OUTLINE_LEFT_MIN);
+        }
+    }
+
     /// 在文件树下面排出大纲，文件树让出这一段；不在文件视图时没有大纲。大纲在辅助栏时由
     /// [`Self::place_docked_outline`] 排出。
     ///
     /// 展开时列表高度取 [`OutlineState::height`]，并为文件树至少留下 `OUTLINE_MIN`；过渡途中按
     /// 时钟从起点的高度变到终点。
     pub(in crate::app) fn place_outline(&mut self) {
-        if self.outline_docked() {
+        if self.outline_docked() || self.outline_left() {
             return;
         }
         let l = &mut self.layout;
@@ -324,7 +432,7 @@ impl App {
         l.tree.h -= h;
     }
 
-    /// 大纲的标题行；在辅助栏中时没有标题行（标签就是标题），高度为 0。
+    /// 大纲的标题行；在辅助栏中时没有标题行（标签就是标题），高度为 0。在左侧面板中有标题行。
     pub(crate) fn outline_header(&self) -> Rect {
         let o = self.layout.outline;
         let h = if self.outline_docked() {
@@ -339,7 +447,12 @@ impl App {
     /// 中（大小随面板）时为空。
     pub(crate) fn outline_divider(&self) -> Rect {
         let o = self.layout.outline;
-        if !self.panels.outline.open || self.outline_docked() || o.h <= 0.0 || o.w <= 0.0 {
+        if !self.panels.outline.open
+            || self.outline_docked()
+            || self.outline_left()
+            || o.h <= 0.0
+            || o.w <= 0.0
+        {
             return Rect::default();
         }
         Rect::new(o.x, o.y - 3.0, o.w, 6.0)
@@ -364,6 +477,10 @@ impl App {
     /// 在辅助栏中时没有展开、收起。
     pub(in crate::app) fn toggle_outline_section(&mut self) {
         if self.outline_docked() {
+            return;
+        }
+        if self.outline_left() {
+            self.toggle_outline_left_open(true);
             return;
         }
         let from = self.outline_list().h;
@@ -397,6 +514,11 @@ impl App {
             } else {
                 self.show_outline_tab();
             }
+            return;
+        }
+        if self.outline_left() {
+            // 左侧独立面板：切换大纲的显示，显示时把焦点交给它。
+            self.toggle_outline_left_open(true);
             return;
         }
         if self.panels.sidebar.visible

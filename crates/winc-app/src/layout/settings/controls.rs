@@ -265,6 +265,7 @@ impl Setting {
             | Setting::TextWidth
             | Setting::SplitPreviewPosition
             | Setting::OutlinePosition
+            | Setting::SidebarPosition
             | Setting::DefaultLanguage
             | Setting::Zoom
             | Setting::RenderWhitespace

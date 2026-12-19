@@ -1,0 +1,13 @@
+{
+  "plugin.name": "Doxygen Tools",
+  "plugin.description": "Generate API documentation with Doxygen and surface its warnings in the Problems panel.",
+  "require.doxygen": "Doxygen is required to generate documentation. Install it and make sure the 'doxygen' command is on your PATH.",
+  "setting.doxyfile": "Doxyfile",
+  "setting.doxyfile.description": "Configuration file passed to doxygen, relative to the project root.",
+  "setting.outputDir": "HTML output directory",
+  "setting.outputDir.description": "Directory holding the generated index.html, relative to the project root. Used by 'Generate and Open Documentation'.",
+  "command.generate": "Doxygen: Generate Documentation",
+  "command.generateOpen": "Doxygen: Generate and Open Documentation",
+  "command.init": "Doxygen: Create Doxyfile",
+  "confirm.init": "Create a new Doxyfile in the project root? An existing Doxyfile will be overwritten."
+}

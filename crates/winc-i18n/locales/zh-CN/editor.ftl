@@ -3,6 +3,7 @@
 editor-preview-failed = 无法显示预览：{ $reason }
 editor-show-source = 显示源代码
 editor-no-comment = { $language } 没有注释写法
+editor-doxygen-unsupported = { $language } 不支持生成 Doxygen 注释
 editor-reading = 正在读取「{ $name }」…
 editor-reading-progress = 正在读取「{ $name }」… { $percent }%
 editor-reading-failed = 无法读取「{ $name }」

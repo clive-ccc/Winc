@@ -1,0 +1,117 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "id": "doxygen.tools",
+  "name": "%plugin.name%",
+  "description": "%plugin.description%",
+  "version": "1.0.0",
+  "winc": ">=0.3.798",
+  "license": "MIT",
+  "permissions": [
+    { "kind": "process", "command": "doxygen" }
+  ],
+  "requires": [
+    {
+      "program": "doxygen",
+      "message": "%require.doxygen%",
+      "url": "https://www.doxygen.nl/download.html"
+    }
+  ],
+  "problemPatterns": {
+    "doxygen": [
+      {
+        "regexp": "^(.+?):(\\d+):\\s*(warning|error):\\s*(.*)$",
+        "file": 1,
+        "line": 2,
+        "severity": 3,
+        "message": 4
+      }
+    ]
+  },
+  "contributes": {
+    "snippets": [
+      {
+        "language": "*",
+        "path": "snippets/doxygen-tags.json"
+      }
+    ],
+    "settings": [
+      {
+        "key": "doxyfile",
+        "title": "%setting.doxyfile%",
+        "description": "%setting.doxyfile.description%",
+        "type": "string",
+        "default": "Doxyfile"
+      },
+      {
+        "key": "outputDir",
+        "title": "%setting.outputDir%",
+        "description": "%setting.outputDir.description%",
+        "type": "string",
+        "default": "docs/html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "generate",
+        "title": "%command.generate%",
+        "command": "doxygen",
+        "args": ["${setting:doxyfile}"],
+        "cwd": "${project:root}",
+        "shell": false,
+        "in": "background",
+        "save": "all",
+        "problemPattern": "doxygen",
+        "output": "notify"
+      },
+      {
+        "id": "generate-open",
+        "title": "%command.generateOpen%",
+        "command": "doxygen",
+        "args": ["${setting:doxyfile}"],
+        "cwd": "${project:root}",
+        "shell": false,
+        "in": "background",
+        "save": "all",
+        "problemPattern": "doxygen",
+        "output": {
+          "to": "open",
+          "path": "${setting:outputDir}/index.html"
+        }
+      },
+      {
+        "id": "init",
+        "title": "%command.init%",
+        "command": "doxygen",
+        "args": ["-g", "${setting:doxyfile}"],
+        "cwd": "${project:root}",
+        "shell": false,
+        "in": "terminal",
+        "confirm": "%confirm.init%"
+      }
+    ],
+    "buttons": [
+      {
+        "command": "generate",
+        "where": "toolbar",
+        "title": "%command.generate%",
+        "icon": "winc:generate"
+      }
+    ],
+    "menus": [
+      {
+        "command": "generate",
+        "where": ["project", "folder"],
+        "title": "%command.generate%",
+        "icon": "winc:generate"
+      },
+      {
+        "command": "generate-open",
+        "where": ["project", "folder"],
+        "title": "%command.generateOpen%",
+        "icon": "winc:preview"
+      }
+    ]
+  }
+}

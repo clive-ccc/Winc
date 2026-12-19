@@ -230,7 +230,13 @@ impl App {
             } => {
                 // 宽度拖到最小宽度的一半以下时收起侧栏，拖回该阈值以上时重新打开。
                 // 收起时宽度恢复为拖动前的值，之后用 `⌘B` 打开时仍为拖动前的宽度。
-                let width = start_width + x - start_x;
+                // 侧栏在右时分隔条在左边缘，向右拖动收窄、向左拖动加宽，故取相反方向。
+                let delta = if self.layout.side_right {
+                    start_x - x
+                } else {
+                    x - start_x
+                };
+                let width = start_width + delta;
                 let min = self.min_panel_width();
                 if width < min / 2.0 {
                     if self.panels.sidebar.visible {
@@ -252,6 +258,10 @@ impl App {
                 }
             }
             Drag::OutlineDivider { start, size } => self.drag_outline_divider(start, size, y),
+            Drag::OutlineLeftDivider {
+                start_x,
+                start_width,
+            } => self.drag_outline_left_divider(start_x, start_width, x),
             Drag::CommitDrawerDivider {
                 drawer,
                 start,

@@ -755,6 +755,11 @@ enum Drag {
         start: f32,
         size: f32,
     },
+    /// 拖动编辑区左侧大纲面板与编辑区之间的分隔条：按下时的横坐标、面板当时的宽度（逻辑像素）。
+    OutlineLeftDivider {
+        start_x: f32,
+        start_width: f32,
+    },
     /// 拖动提交视图中工作树或储藏区域的上沿分隔线：区域、按下时纵坐标、区域当时的高度（逻辑像素）。
     CommitDrawerDivider {
         drawer: git::commit::CommitDrawer,

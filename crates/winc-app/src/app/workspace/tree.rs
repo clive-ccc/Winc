@@ -118,6 +118,22 @@ impl TreeMotion {
 }
 
 impl App {
+    /// 侧栏是否停靠在窗口右侧。
+    pub(crate) fn sidebar_right(&self) -> bool {
+        self.config.sidebar_position == Some(winc_config::SidebarPosition::Right)
+    }
+
+    /// 把侧栏放到 `position`：写入配置并重新排布窗口。
+    pub(in crate::app) fn set_sidebar_position(&mut self, position: winc_config::SidebarPosition) {
+        if self.config.sidebar_position == Some(position) {
+            return;
+        }
+        self.config.sidebar_position = Some(position);
+        self.save_config();
+        self.relayout();
+        self.request_redraw();
+    }
+
     /// 返回侧栏露出的比例：0 为隐藏，1 为完全展开，动画中介于两者之间。
     pub(in crate::app) fn sidebar_shown(&self) -> f32 {
         let target = if self.panels.sidebar.visible {
@@ -413,8 +429,10 @@ impl App {
     }
 
     /// 侧栏中放不下的名称是否用提示框显示，而不是悬停时展开（`ui.expandLongNames`）。
+    ///
+    /// 侧栏停靠右侧时名称在窗口边缘截断，没有向编辑区延伸的空间，始终用提示框显示。
     pub(crate) fn long_names_in_tooltip(&self) -> bool {
-        self.config.ui_expand_long_names == Some(false)
+        self.layout.side_right || self.config.ui_expand_long_names == Some(false)
     }
 
     /// 返回可能需要展开显示全名的文件树行序号：鼠标悬停在文件树的行或分隔条上时，
@@ -422,6 +440,10 @@ impl App {
     ///
     /// 动画中和拖动时不展开，返回 `None`。
     pub(crate) fn overflow_candidate(&self) -> Option<usize> {
+        // 侧栏在右时名称在窗口边缘截断，改用提示框显示，不向编辑区延伸。
+        if self.layout.side_right {
+            return None;
+        }
         let idle = self.panels.sidebar.motion.is_none() && matches!(self.pointer.drag, Drag::None);
         // 拖动文件时没有悬停目标，放不下的名称同样要显示，才看得到、放得进那几级目录。
         // 鼠标在分隔条上时只保持已展开的那一行：从编辑区一侧移到分隔条上不展开，分隔条可以拖动。

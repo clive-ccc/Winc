@@ -206,6 +206,10 @@ pub fn draw(app: &mut App, frame: &mut Frame<'_>) {
     if layout.sidebar.right() > 0.0 {
         draw_sidebar(app, frame);
     }
+    // 编辑区左侧的大纲面板：卡片底色与大纲内容。
+    if layout.outline_left.w > 0.0 && layout.outline_left.h > 0.0 {
+        workspace::outline::draw_outline_left(app, frame);
+    }
     // 本帧没有绘制工具栏（侧栏收起或处于搜索视图）时，收起动画直接结束，不需要额外一帧。
     if app.hits.tree_tools.is_empty() && app.hits.tree_more.is_none() {
         app.motion.tool_fold.settle();
@@ -385,6 +389,9 @@ fn draw_island_corners(app: &App, frame: &mut Frame<'_>, editor: bool, sidebar: 
 
     if sidebar && l.sidebar.right() > 0.0 {
         round_island(app, frame, l.sidebar);
+    }
+    if l.outline_left.w > 0.0 {
+        round_island(app, frame, l.outline_left);
     }
     if editor {
         round_editor_corners(app, frame);

@@ -29,6 +29,7 @@ workspace-sidebar-search = Search
 workspace-outline-title = Outline
 workspace-aux-move-bottom = Move to Bottom Panel
 workspace-aux-move-right = Move to Right Panel
+workspace-aux-move-left = Move to Left Panel
 workspace-aux-show-bottom = Show Bottom Panel
 workspace-aux-hide-bottom = Hide Bottom Panel
 workspace-aux-show-right = Show Right Panel

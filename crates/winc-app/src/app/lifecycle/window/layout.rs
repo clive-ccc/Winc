@@ -71,11 +71,15 @@ impl App {
             self.gutter_width(),
             status_height,
             self.left_end(),
+            self.sidebar_right(),
+            self.right_end(),
         );
         // 缩略图的行高取整到物理像素，行与行之间不出现半个像素的接缝；至少两个物理像素，微缩
         // 字形才有笔画可见。
         self.layout.minimap_row_height = (MINIMAP_ROW * scale).floor().max(2.0) / scale;
 
+        // 左侧大纲面板从编辑区一栏切出空间，须在终端、Git 面板排版之前。
+        self.place_outline_left();
         self.place_git_panel();
         self.place_terminal();
         self.place_docked_outline();

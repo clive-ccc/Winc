@@ -54,7 +54,7 @@ pub(in crate::view) fn draw_sidebar(app: &mut App, frame: &mut Frame<'_>) {
 
     draw_project_header(app, frame);
     draw_tree(app, frame);
-    if !app.outline_docked() {
+    if !app.outline_docked() && !app.outline_left() {
         outline::draw_outline(app, frame);
     }
 }

@@ -160,6 +160,8 @@ pub enum Setting {
     Outline,
     /// 大纲的位置：侧栏文件视图的底部，或编辑区右侧（`editor.outlinePosition`）。
     OutlinePosition,
+    /// 侧栏停靠在窗口的左侧还是右侧（`ui.sidebarPosition`）。
+    SidebarPosition,
     /// 显示行号。
     LineNumbers,
     /// 差异单栏显示。

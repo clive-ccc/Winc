@@ -138,6 +138,7 @@ impl App {
                 | Drag::TerminalGroupSplit { .. }
                 | Drag::TerminalListEdge { .. }
                 | Drag::OutlineDivider { .. }
+                | Drag::OutlineLeftDivider { .. }
                 | Drag::CommitDrawerDivider { .. }
         );
         let persist_layout = matches!(
@@ -151,6 +152,9 @@ impl App {
         }
         if matches!(self.pointer.drag, Drag::Splitter { .. }) {
             self.remember_panel_width();
+        }
+        if matches!(self.pointer.drag, Drag::OutlineLeftDivider { .. }) {
+            self.remember_outline_left_width();
         }
         if persist_layout {
             self.remember_session();

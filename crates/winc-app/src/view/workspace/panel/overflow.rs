@@ -109,6 +109,10 @@ pub(super) fn moved_back(actions: (Option<Rect>, Rect), lag: f32) -> (Option<Rec
 /// 按钮移到全名之后，超出窗口时向左移回，名字在按钮之前截断。名字放得下、侧栏在开合、正在
 /// 拖动或文件正在折叠时返回 `None`。
 pub(in crate::view) fn result_overflow(app: &App, frame: &mut Frame<'_>) -> Option<ResultOverflow> {
+    // 侧栏在右时名称在窗口边缘截断，改用提示框显示，不向编辑区延伸。
+    if app.layout.side_right {
+        return None;
+    }
     if !app.panel_shown() || !app.idle_pointer() || app.panels.global.motion.is_some() {
         return None;
     }

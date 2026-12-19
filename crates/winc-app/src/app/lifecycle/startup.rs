@@ -22,6 +22,9 @@ impl App {
         let staging = config.git_staging_area == Some(true);
         let docked =
             config.git_log_placement.unwrap_or_default() == winc_config::LogPlacement::Panel;
+        // 左侧大纲面板初次启动时默认展开。
+        let outline_left_open = config.outline != Some(false)
+            && config.outline_position == Some(winc_config::OutlinePosition::Left);
         let mut needs_rescan = false;
         if let Some(ws) = &mut editor.workspace {
             ws.set_compact(compact);
@@ -291,6 +294,9 @@ impl App {
                 handoff: None,
             },
         };
+        if outline_left_open {
+            app.panels.outline.init_open(true);
+        }
         if app.config.vim_enabled == Some(true) {
             app.vim_apply_config();
         }

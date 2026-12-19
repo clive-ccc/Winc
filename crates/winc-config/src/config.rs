@@ -330,6 +330,8 @@ pub struct Config {
     pub tree_show_indent_guides: Option<bool>,
     /// 侧栏中放不下的名称在悬停时是否展开；关闭时改用提示框。未设置时展开。
     pub ui_expand_long_names: Option<bool>,
+    /// 侧栏停靠在窗口的左边还是右边；未设置时在左边。配置中写作 `ui.sidebarPosition`。
+    pub sidebar_position: Option<SidebarPosition>,
     /// 「在外部终端中打开」使用的终端程序；未设置时使用系统默认的终端程序。
     pub external_terminal: Option<String>,
     /// 是否开启 Vim 模式，默认为否。
@@ -716,6 +718,29 @@ impl FolderDrop {
     pub const ALL: [Self; 3] = [Self::Ask, Self::Add, Self::Open];
 }
 
+/// 侧栏停靠的位置（`ui.sidebarPosition`）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SidebarPosition {
+    /// 窗口左侧，默认。
+    #[default]
+    Left,
+    /// 窗口右侧。
+    Right,
+}
+
+impl SidebarPosition {
+    /// 全部取值，顺序与设置中菜单的顺序一致。
+    pub const ALL: [Self; 2] = [Self::Left, Self::Right];
+
+    /// 配置中的写法。
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Left => "left",
+            Self::Right => "right",
+        }
+    }
+}
+
 /// 大纲的位置（`editor.outlinePosition`）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum OutlinePosition {
@@ -727,11 +752,13 @@ pub enum OutlinePosition {
     /// 编辑区右侧的辅助栏中的一个标签。早先的版本中这个取值是编辑区右侧单独的一栏，现在由
     /// 右侧的辅助栏代替。
     Right,
+    /// 编辑区左侧的独立面板。未设置时以 [`Self::Sidebar`] 为准。
+    Left,
 }
 
 impl OutlinePosition {
     /// 全部取值，按设置菜单中的顺序排列。
-    pub const ALL: [Self; 3] = [Self::Sidebar, Self::Bottom, Self::Right];
+    pub const ALL: [Self; 4] = [Self::Sidebar, Self::Bottom, Self::Right, Self::Left];
 
     /// 配置中的写法。
     pub fn key(self) -> &'static str {
@@ -739,6 +766,7 @@ impl OutlinePosition {
             Self::Sidebar => "sidebar",
             Self::Bottom => "bottom",
             Self::Right => "right",
+            Self::Left => "left",
         }
     }
 }

@@ -32,6 +32,8 @@ pub use wrap::wrap_text;
 pub struct Layout {
     /// 整个窗口。
     pub window: Rect,
+    /// 侧栏是否停靠在窗口右侧。
+    pub side_right: bool,
     /// 侧栏卡片，从窗口顶部的留白之下到状态栏。
     ///
     /// 宽度不随展开比例变化：未完全展开时左侧伸到窗口外，
@@ -47,6 +49,10 @@ pub struct Layout {
     pub tree_filter: Rect,
     /// 侧栏和编辑区之间可拖动的分隔条。
     pub splitter: Rect,
+    /// 编辑区左侧的大纲面板卡片；不显示时尺寸为 0。由 `App::relayout` 放置。
+    pub outline_left: Rect,
+    /// 大纲面板和编辑区之间可左右拖动的分隔条；不显示时为空矩形。
+    pub outline_left_divider: Rect,
     /// 侧栏开关按钮：固定在红绿灯右侧，侧栏展开、收起时都不动。
     pub sidebar_button: Rect,
     /// 编辑区卡片顶部的顶栏。
@@ -125,6 +131,9 @@ impl Layout {
     /// - `status_height`：窗口底部留给状态栏的高度。
     /// - `left_end`：顶栏左端的窗口按钮（红绿灯或应用绘制的窗口按钮）的右端，左端没有按钮时
     ///   为 0。
+    /// - `side_right`：侧栏是否停靠在窗口右侧；为是时整个侧栏、分隔条和编辑区左右对调。
+    /// - `right_end`：顶栏右端的窗口按钮（应用绘制的窗口按钮）的左端距窗口右边缘的距离，
+    ///   右端没有按钮时为 0；侧栏停靠右侧时据此让出侧栏开关的位置。
     #[allow(clippy::too_many_arguments)]
     pub fn compute(
         width: f32,
@@ -135,6 +144,8 @@ impl Layout {
         gutter_width: f32,
         status_height: f32,
         left_end: f32,
+        side_right: bool,
+        right_end: f32,
     ) -> Layout {
         let window = Rect::new(0.0, 0.0, width, height);
         let status = Rect::new(0.0, height - status_height, width, status_height);
@@ -148,16 +159,30 @@ impl Layout {
             .min((width - 320.0).max(min_w))
             .round();
         let visible_w = (full_w * shown.clamp(0.0, 1.0)).round();
-        let side_x = visible_w - full_w;
-        // 侧栏占据的一列宽 `full_w`：左侧和上方留出 `ISLAND_MARGIN`，右侧留出卡片间距的一半，
-        // 其余是侧栏卡片。
+        // 侧栏占据一整列宽 `full_w`。停靠左侧时这一列从窗口左缘伸入，停靠右侧时从右缘伸入；
+        // 动画中 `visible_w` 是露出的宽度，隐藏时整列位于窗口之外。
+        let column_x = if side_right {
+            width - visible_w
+        } else {
+            visible_w - full_w
+        };
+        // 卡片与上方、外侧留 `ISLAND_MARGIN`，与编辑区一侧留卡片间距的一半。
         let m = ISLAND_MARGIN;
-        let sidebar = Rect::new(
-            side_x + m,
-            m,
-            full_w - m - ISLAND_GAP / 2.0,
-            (body_h - m).max(0.0),
-        );
+        let sidebar = if side_right {
+            Rect::new(
+                column_x + ISLAND_GAP / 2.0,
+                m,
+                full_w - m - ISLAND_GAP / 2.0,
+                (body_h - m).max(0.0),
+            )
+        } else {
+            Rect::new(
+                column_x + m,
+                m,
+                full_w - m - ISLAND_GAP / 2.0,
+                (body_h - m).max(0.0),
+            )
+        };
         let sidebar_header = Rect::new(sidebar.x, TOP_BAR_END, sidebar.w, SIDEBAR_HEADER);
         let tree = Rect::new(
             sidebar.x,
@@ -166,26 +191,50 @@ impl Layout {
             (body_h - sidebar_header.bottom()).max(0.0),
         );
         // 侧栏动画进行中（`shown` 小于 1）不显示分隔条，因此不能拖动；显示时宽 6 像素
-        // （`ISLAND_GAP`）。
+        // （`ISLAND_GAP`）。分隔条始终在侧栏卡片朝向编辑区的那一条边上。
         let splitter_w = if shown >= 1.0 { 6.0 } else { 0.0 };
-        let splitter = Rect::new(visible_w - 3.0, 0.0, splitter_w, body_h);
+        let splitter = Rect::new(
+            if side_right {
+                // 严格镜像左侧的 `visible_w - 3`（含分隔条宽度），动画中宽度为 0 时也对称。
+                column_x - splitter_w + 3.0
+            } else {
+                visible_w - 3.0
+            },
+            0.0,
+            splitter_w,
+            body_h,
+        );
 
-        // 编辑区卡片从侧栏卡片右侧的间距之后开始；侧栏隐藏时与窗口左边缘相隔 `ISLAND_MARGIN`。
-        let main_x = (visible_w + ISLAND_GAP / 2.0).max(m);
-        let main_w = (width - m - main_x).max(0.0);
+        // 编辑区卡片占据侧栏以外的其余宽度。两侧严格镜像：先按左侧算出编辑区左边缘
+        // `main_left`，停靠右侧时编辑区为 `[m, width - main_left]`。
+        let main_left = (visible_w + ISLAND_GAP / 2.0).max(m);
+        let (main_x, main_w) = if side_right {
+            (m, (width - m - main_left).max(0.0))
+        } else {
+            (main_left, (width - m - main_left).max(0.0))
+        };
         let top_bar = Rect::new(main_x, m, main_w, TOP_BAR);
 
-        // 侧栏开关固定在红绿灯右侧，侧栏展开、收起和动画期间位置不变，连续点击时无需重新定位。
-        // 侧栏收起时标签从开关右侧开始，与开关相隔 `TAB_GAP`，和标签之间的间距相同；
-        // 侧栏展开时开关右边是视图切换图标（`view_tabs`）。
+        // 侧栏开关固定在顶栏一端窗口按钮的内侧，展开、收起和动画期间位置不变，连续点击时无需
+        // 重新定位。停靠右侧时开关镜像到右端窗口按钮的内侧。
+        // 侧栏收起时标签从开关内侧开始，与开关相隔 `TAB_GAP`，和标签之间的间距相同；
+        // 侧栏展开时开关与视图切换图标（`view_tabs`）相邻。
         let button_y = m + (TOP_BAR - BUTTON) / 2.0;
-        let sidebar_button = Rect::new(
-            first_button_x(icons::SIDEBAR_WIDTH, left_end),
-            button_y,
-            BUTTON,
-            BUTTON,
+        let button_x = first_button_x(
+            icons::SIDEBAR_WIDTH,
+            if side_right { right_end } else { left_end },
         );
-        let tabs_x = (main_x + TAB_INSET).max(sidebar_button.right() + TAB_GAP);
+        let sidebar_button = if side_right {
+            Rect::new(width - button_x - BUTTON, button_y, BUTTON, BUTTON)
+        } else {
+            Rect::new(button_x, button_y, BUTTON, BUTTON)
+        };
+        let tabs_x = if side_right {
+            // 侧栏开关移到了右端，左端只剩红绿灯/窗口按钮，标签栏让开它们即可。
+            (main_x + TAB_INSET).max(left_end + TAB_GAP)
+        } else {
+            (main_x + TAB_INSET).max(sidebar_button.right() + TAB_GAP)
+        };
         // 标签栏延伸到顶栏右端：查找由快捷键打开，设置的入口位于菜单栏和命令面板中。
         let tabs = Rect::new(
             tabs_x,
@@ -217,12 +266,15 @@ impl Layout {
 
         Layout {
             window,
+            side_right,
             sidebar,
             sidebar_header,
             tree,
             outline: Rect::default(),
             tree_filter: Rect::default(),
             splitter,
+            outline_left: Rect::default(),
+            outline_left_divider: Rect::default(),
             sidebar_button,
             top_bar,
             controls: Rect::default(),
@@ -667,4 +719,48 @@ pub fn scroll_for_thumb(
 ) -> f32 {
     let (start, room) = thumb_room(start, len);
     ((pointer - grab - start) / (room - thumb).max(1.0)).clamp(0.0, 1.0) * max
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 侧栏停靠右侧时，侧栏卡片、文件树、编辑区与分隔条应与停靠左侧互为水平镜像。
+    #[test]
+    fn sidebar_right_mirrors_left() {
+        let (w, h) = (1200.0, 800.0);
+        let left = Layout::compute(
+            w, h, 240.0, 1.0, (0.0, 0.0), 40.0, 32.0, 0.0, false, 0.0,
+        );
+        let right = Layout::compute(
+            w, h, 240.0, 1.0, (0.0, 0.0), 40.0, 32.0, 0.0, true, 0.0,
+        );
+        let mirror = |r: Rect| Rect::new(w - r.right(), r.y, r.w, r.h);
+
+        assert!(!left.side_right && right.side_right);
+        assert_eq!(right.sidebar, mirror(left.sidebar));
+        assert_eq!(right.tree, mirror(left.tree));
+        assert_eq!(right.editor, mirror(left.editor));
+        assert_eq!(right.splitter, mirror(left.splitter));
+        // 两侧宽度保持一致。
+        assert_eq!(right.sidebar.w, left.sidebar.w);
+        assert_eq!(right.editor.w, left.editor.w);
+        // 侧栏在右时编辑区在左、侧栏在右，反之亦然。
+        assert!(right.editor.right() <= right.sidebar.x);
+        assert!(left.sidebar.right() <= left.editor.x);
+    }
+
+    /// 侧栏宽度和左右位置在收起动画期间也保持镜像。
+    #[test]
+    fn sidebar_right_mirrors_left_while_animating() {
+        let (w, h) = (1200.0, 800.0);
+        for shown in [0.0, 0.35, 0.7] {
+            let left = Layout::compute(w, h, 240.0, shown, (0.0, 0.0), 40.0, 32.0, 0.0, false, 0.0);
+            let right = Layout::compute(w, h, 240.0, shown, (0.0, 0.0), 40.0, 32.0, 0.0, true, 0.0);
+            let mirror = |r: Rect| Rect::new(w - r.right(), r.y, r.w, r.h);
+            assert_eq!(right.sidebar, mirror(left.sidebar), "shown={shown}");
+            assert_eq!(right.splitter, mirror(left.splitter), "shown={shown}");
+            assert_eq!(right.editor, mirror(left.editor), "shown={shown}");
+        }
+    }
 }

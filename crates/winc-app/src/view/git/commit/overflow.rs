@@ -9,6 +9,10 @@ use super::*;
 /// 展开收起的动画途中，被展开、收起的行及其上方各行位置不变，仍显示全名；下方正在移动的行
 /// 返回 `None`。
 pub(in crate::view) fn commit_overflow(app: &App, frame: &mut Frame<'_>) -> Option<CommitOverflow> {
+    // 侧栏在右时名称在窗口边缘截断，改用提示框显示，不向编辑区延伸。
+    if app.layout.side_right {
+        return None;
+    }
     // 刷新以后各行还在移动（见 `draw_shift`），按行号对不上。
     if !app.commit_shown() || !app.idle_pointer() || app.git.commit.shift.is_some() {
         return None;

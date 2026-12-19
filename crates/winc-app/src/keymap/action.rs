@@ -146,6 +146,8 @@ pub enum Action {
     SelectAll,
     ToggleComment,
     ToggleBlockComment,
+    /// 在函数声明前插入 Doxygen 注释模板，参数名和返回值取自声明。
+    InsertDoxygenComment,
     /// Markdown 中切换粗体（`**`）。
     MarkdownBold,
     /// Markdown 中切换斜体（`*`）。

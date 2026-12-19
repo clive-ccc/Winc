@@ -238,6 +238,7 @@ impl App {
         } else if matches!(
             self.pointer.drag,
             Drag::Splitter { .. }
+                | Drag::OutlineLeftDivider { .. }
                 | Drag::LogDivider { .. }
                 | Drag::LogBranches { .. }
                 | Drag::DiffFiles { .. }
@@ -246,6 +247,7 @@ impl App {
         ) || matches!(
             self.pointer.hover,
             Hover::Splitter
+                | Hover::OutlineLeftDivider
                 | Hover::Log(crate::app::git::log::LogTarget::Divider)
                 | Hover::Log(crate::app::git::log::LogTarget::BranchesEdge)
                 | Hover::Log(crate::app::git::log::LogTarget::AuthorEdge)

@@ -54,21 +54,32 @@ pub fn app_icon_label(icon: winc_config::AppIcon) -> &'static str {
 
 /// 返回「大纲位置」设置中选项 `position` 的名字。
 pub fn outline_position_label(position: winc_config::OutlinePosition) -> &'static str {
-    use winc_config::OutlinePosition::{Bottom, Right, Sidebar};
+    use winc_config::OutlinePosition::{Bottom, Left, Right, Sidebar};
     match position {
         Sidebar => t!("settings-outline-position-sidebar"),
         Bottom => t!("settings-outline-position-bottom"),
         Right => t!("settings-outline-position-right"),
+        Left => t!("settings-outline-position-left"),
+    }
+}
+
+/// 返回「侧栏位置」设置中选项 `position` 的名字。
+pub fn sidebar_position_label(position: winc_config::SidebarPosition) -> &'static str {
+    use winc_config::SidebarPosition::{Left, Right};
+    match position {
+        Left => t!("settings-sidebar-position-left"),
+        Right => t!("settings-sidebar-position-right"),
     }
 }
 
 /// 返回把大纲移到 `position` 的菜单项的名字。
 pub fn outline_move_label(position: winc_config::OutlinePosition) -> &'static str {
-    use winc_config::OutlinePosition::{Bottom, Right, Sidebar};
+    use winc_config::OutlinePosition::{Bottom, Left, Right, Sidebar};
     match position {
         Sidebar => t!("workspace-outline-move-sidebar"),
         Bottom => t!("workspace-aux-move-bottom"),
         Right => t!("workspace-aux-move-right"),
+        Left => t!("workspace-aux-move-left"),
     }
 }
 

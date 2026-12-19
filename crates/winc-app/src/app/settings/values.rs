@@ -129,6 +129,12 @@ impl App {
                 crate::layout::outline_position_label(position).to_owned(),
                 false,
             )
+        } else if setting == Setting::SidebarPosition {
+            let position = self.config.sidebar_position.unwrap_or_default();
+            (
+                crate::layout::sidebar_position_label(position).to_owned(),
+                false,
+            )
         } else if setting == Setting::TextWidth {
             let choice = self.config.markdown_text_width.unwrap_or_default();
             (crate::layout::text_width_label(choice).to_owned(), false)
