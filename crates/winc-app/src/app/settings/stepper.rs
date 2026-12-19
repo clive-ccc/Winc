@@ -14,6 +14,9 @@ const FONT_WEIGHT_STEP: u16 = 100;
 /// 设置页中行高与字号之比每 1 倍分成的档数：每档 0.1 倍，12 号字下约 1 像素。
 const LINE_HEIGHT_DIVISIONS: f32 = 10.0;
 
+/// 设置页中缩略图宽度每次调整的量（逻辑像素）。
+const MINIMAP_WIDTH_STEP: f32 = 4.0;
+
 /// 设置页中等待模型响应的时间每次调整的量（秒）：取自调参，逐秒调整过细。
 const AI_TIMEOUT_STEP: u64 = 10;
 
@@ -114,6 +117,10 @@ impl App {
             Setting::MaxTabs => (
                 self.config.max_tabs.unwrap_or(0) as f32,
                 Config::MAX_TABS_RANGE,
+            ),
+            Setting::MinimapWidth => (
+                self.config.minimap_width.unwrap_or(Config::MINIMAP_WIDTH),
+                Config::MINIMAP_WIDTH_RANGE,
             ),
             Setting::GitScanDepth => (
                 self.repository_scan_depth() as f32,
@@ -220,6 +227,13 @@ impl App {
             Setting::MaxTabs => {
                 let current = self.config.max_tabs.unwrap_or(0) as f32;
                 self.config.max_tabs = Some(step(current, up, Config::MAX_TABS_RANGE) as usize);
+            }
+            Setting::MinimapWidth => {
+                let range = Config::MINIMAP_WIDTH_RANGE;
+                let current = self.config.minimap_width.unwrap_or(Config::MINIMAP_WIDTH);
+                let next = current + if up { MINIMAP_WIDTH_STEP } else { -MINIMAP_WIDTH_STEP };
+                self.config.minimap_width = Some(next.clamp(*range.start(), *range.end()));
+                self.relayout();
             }
             // 加深后查找新增的层；减少层数不移除已列出的仓库。
             Setting::GitScanDepth => {

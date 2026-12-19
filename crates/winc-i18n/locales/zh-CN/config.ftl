@@ -102,6 +102,7 @@ config-label-vim-timeout-len = 映射等待后续按键的毫秒数
 config-label-vim-yank-highlight = 复制后高亮的毫秒数
 config-label-repository-scan-depth = 仓库扫描深度
 config-label-max-tabs = 标签数量上限
+config-label-minimap-width = 缩略图宽度
 config-label-ai-timeout = 等待模型响应的秒数
 config-label-lsp-initialize-timeout = 语言服务器初始化超时的秒数
 config-label-lines = 行数

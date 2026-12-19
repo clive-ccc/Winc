@@ -116,6 +116,7 @@ impl Setting {
             | Setting::MarkdownSize
             | Setting::TabWidth
             | Setting::MaxTabs
+            | Setting::MinimapWidth
             | Setting::GitScanDepth
             | Setting::LspInitializeTimeout
             | Setting::AiTimeout => SettingControl::Stepper,

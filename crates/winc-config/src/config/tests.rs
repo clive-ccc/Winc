@@ -770,3 +770,29 @@ fn remote_default_server_dir_and_env_round_trip() {
     assert_eq!(reparsed.remote_server_dir, config.remote_server_dir);
     assert_eq!(reparsed.remote_env, config.remote_env);
 }
+
+/// `editor.minimapWidth` 只接受范围内的整数，写回后能重新读入。
+#[test]
+fn minimap_width_reads_integers_and_round_trips() {
+    let (config, problems) = Config::parse(r#"{"editor":{"minimapWidth":120}}"#);
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(config.minimap_width, Some(120.0));
+    let (reparsed, problems) = Config::parse(&config.to_json());
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(reparsed.minimap_width, Some(120.0));
+    assert_eq!(reparsed, config);
+
+    for (value, ok) in [
+        ("40", true),
+        ("200", true),
+        ("39", false),
+        ("201", false),
+        ("90.5", false),
+        ("\"wide\"", false),
+    ] {
+        let text = format!(r#"{{"editor":{{"minimapWidth":{value}}}}}"#);
+        let (config, problems) = Config::parse(&text);
+        assert_eq!(problems.is_empty(), ok, "{value}: {problems:?}");
+        assert_eq!(config.minimap_width.is_some(), ok, "{value}");
+    }
+}

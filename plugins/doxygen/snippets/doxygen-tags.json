@@ -1,0 +1,50 @@
+{
+  "doxygen.brief": {
+    "prefix": ["@brief", "\\brief"],
+    "body": "@brief ${1:description}",
+    "description": "Doxygen short description",
+    "scope": "c,cpp,csharp,java,javascript,typescript,php,python,rust,go,objective-c,objective-cpp,swift,kotlin,scala,d"
+  },
+  "doxygen.param": {
+    "prefix": ["@param", "\\param"],
+    "body": "@param ${1:name} ${2:description}",
+    "description": "Doxygen parameter description",
+    "scope": "c,cpp,csharp,java,javascript,typescript,php,python,rust,go,objective-c,objective-cpp,swift,kotlin,scala,d"
+  },
+  "doxygen.return": {
+    "prefix": ["@return", "\\return", "@returns", "\\returns"],
+    "body": "@return ${1:description}",
+    "description": "Doxygen return value description",
+    "scope": "c,cpp,csharp,java,javascript,typescript,php,python,rust,go,objective-c,objective-cpp,swift,kotlin,scala,d"
+  },
+  "doxygen.note": {
+    "prefix": ["@note", "\\note"],
+    "body": "@note ${1:description}",
+    "description": "Doxygen note",
+    "scope": "c,cpp,csharp,java,javascript,typescript,php,python,rust,go,objective-c,objective-cpp,swift,kotlin,scala,d"
+  },
+  "doxygen.warning": {
+    "prefix": ["@warning", "\\warning"],
+    "body": "@warning ${1:description}",
+    "description": "Doxygen warning",
+    "scope": "c,cpp,csharp,java,javascript,typescript,php,python,rust,go,objective-c,objective-cpp,swift,kotlin,scala,d"
+  },
+  "doxygen.see": {
+    "prefix": ["@see", "\\see"],
+    "body": "@see ${1:reference}",
+    "description": "Doxygen cross reference",
+    "scope": "c,cpp,csharp,java,javascript,typescript,php,python,rust,go,objective-c,objective-cpp,swift,kotlin,scala,d"
+  },
+  "doxygen.todo": {
+    "prefix": ["@todo", "\\todo"],
+    "body": "@todo ${1:description}",
+    "description": "Doxygen todo item",
+    "scope": "c,cpp,csharp,java,javascript,typescript,php,python,rust,go,objective-c,objective-cpp,swift,kotlin,scala,d"
+  },
+  "doxygen.deprecated": {
+    "prefix": ["@deprecated", "\\deprecated"],
+    "body": "@deprecated ${1:description}",
+    "description": "Doxygen deprecated marker",
+    "scope": "c,cpp,csharp,java,javascript,typescript,php,python,rust,go,objective-c,objective-cpp,swift,kotlin,scala,d"
+  }
+}

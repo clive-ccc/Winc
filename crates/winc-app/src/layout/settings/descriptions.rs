@@ -70,6 +70,7 @@ impl Setting {
             Setting::AutoReveal => Some(t!("settings-auto-reveal-desc")),
             Setting::PreviewOnClick => Some(t!("settings-preview-on-click-desc")),
             Setting::Minimap => Some(t!("settings-minimap-desc")),
+            Setting::MinimapWidth => Some(t!("settings-minimap-width-desc")),
             Setting::UnsavedChanges => Some(t!("settings-unsaved-changes-desc")),
             Setting::RenderLineEndings => Some(t!("settings-render-line-endings-desc")),
             Setting::RenderControlCharacters => Some(t!("settings-render-control-characters-desc")),

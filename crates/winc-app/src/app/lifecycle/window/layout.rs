@@ -245,8 +245,15 @@ impl App {
     fn place_minimap(&mut self) {
         // 编辑区窄于该宽度时不显示（逻辑像素）：优先留给代码。
         const MINIMAP_MIN: f32 = 480.0;
-        // 缩略图占的宽度（逻辑像素，取自调参），右边一段让给滚动条。
-        const MINIMAP_W: f32 = 84.0;
+        // 缩略图占的宽度（逻辑像素）可在设置中调整，右边一段让给滚动条。
+        let width = self
+            .config
+            .minimap_width
+            .unwrap_or(Config::MINIMAP_WIDTH)
+            .clamp(
+                *Config::MINIMAP_WIDTH_RANGE.start(),
+                *Config::MINIMAP_WIDTH_RANGE.end(),
+            );
         self.layout.minimap = Rect::default();
         let shows_code = self.editor.active().is_some_and(|doc| {
             doc.shows_text()
@@ -258,11 +265,11 @@ impl App {
         if self.config.minimap != Some(true) || !shows_code || l.editor.w < MINIMAP_MIN {
             return;
         }
-        l.text.w = (l.text.w - MINIMAP_W).max(0.0);
+        l.text.w = (l.text.w - width).max(0.0);
         l.minimap = Rect::new(
             l.text.right(),
             l.editor.y,
-            MINIMAP_W - SCROLLBAR_HIT,
+            width - SCROLLBAR_HIT,
             l.editor.h,
         );
     }

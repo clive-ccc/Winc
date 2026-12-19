@@ -154,6 +154,8 @@ pub enum Setting {
     WholeLines,
     /// 编辑区右侧的缩略图。
     Minimap,
+    /// 缩略图的宽度（`editor.minimapWidth`，逻辑像素）。
+    MinimapWidth,
     /// 在行号栏标出未保存的修改（`editor.markUnsavedChanges`）。
     UnsavedChanges,
     /// 大纲：当前文件的符号列表。

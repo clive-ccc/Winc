@@ -226,6 +226,23 @@ pub(super) const EDITOR: &[Field] = &[
     bool_field!("alignColumns", align_columns),
     bool_field!("wholeLines", whole_lines),
     bool_field!("minimap", minimap),
+    Field {
+        key: "minimapWidth",
+        hint: Hint::Number,
+        read: |config, value, name, problems| {
+            let label = t!("config-label-minimap-width");
+            let range = Config::MINIMAP_WIDTH_RANGE;
+            config.minimap_width = read_number(value, name, range, label, problems).filter(|v| {
+                let whole = v.fract() == 0.0;
+                if !whole {
+                    let value = v.to_string();
+                    problems.with_value(t!("config-not-integer", name = name, value = value));
+                }
+                whole
+            });
+        },
+        write: |config| config.minimap_width.map(number),
+    },
     bool_field!("markUnsavedChanges", mark_unsaved_changes),
     bool_field!("renderLineEndings", render_line_endings),
     bool_field!("renderControlCharacters", render_control_characters),

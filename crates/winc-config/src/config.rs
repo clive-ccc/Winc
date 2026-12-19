@@ -174,6 +174,10 @@ pub struct Config {
     pub whole_lines: Option<bool>,
     /// 在编辑区右侧显示缩略图，默认为否。
     pub minimap: Option<bool>,
+    /// 缩略图的宽度（逻辑像素）；没写时用 [`Config::MINIMAP_WIDTH`]。
+    ///
+    /// 可用范围见 [`Config::MINIMAP_WIDTH_RANGE`]。
+    pub minimap_width: Option<f32>,
     /// 在行号栏标出未保存的修改（与已保存的版本比较），默认为否；文件在 Git 仓库的 `HEAD` 中
     /// 时以 Git 的改动标记为准。
     pub mark_unsaved_changes: Option<bool>,
@@ -1083,6 +1087,12 @@ impl Config {
     ///
     /// 超出范围的值在读入时忽略并报告；上下限取自调参。
     pub const TAB_WIDTH_RANGE: std::ops::RangeInclusive<f32> = 1.0..=16.0;
+    /// 缩略图宽度的合法范围（逻辑像素）。
+    ///
+    /// 超出范围的值在读入时忽略并报告；下限时缩略图仍能显示约 30 列，上限时不会挤占过多编辑区。
+    pub const MINIMAP_WIDTH_RANGE: std::ops::RangeInclusive<f32> = 40.0..=200.0;
+    /// 缩略图的默认宽度（逻辑像素），取自调参。
+    pub const MINIMAP_WIDTH: f32 = 84.0;
     /// 标签数量上限的合法范围（个）；0 为不限制。
     ///
     /// 超出范围的值在读入时忽略并报告；上限取自调参，足够多又不会让标签栏无法使用。
